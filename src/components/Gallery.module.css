@@ -112,7 +112,7 @@
 }
 
 .pick > * {
-  transition: opacity 0.2s ease;
+  transition: opacity var(--t-hover) var(--ease);
 }
 
 .pick:hover > * {

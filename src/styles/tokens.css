@@ -48,6 +48,11 @@
   --space-label: 32px;
   --space-stack: 48px;
   --nav-height: 58px;
+
+  /* One interaction language on every page (per Neama): a hover or focus
+     eases in and out over the same time, never snaps. */
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --t-hover: 0.25s;
 }
 
 @media (max-width: 640px) {

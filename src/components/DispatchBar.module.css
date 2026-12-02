@@ -26,10 +26,18 @@
   font-size: 15px;
   letter-spacing: -0.01em;
   white-space: nowrap;
+  transition: color var(--t-hover) var(--ease);
 }
 
-.back:hover {
+.back:hover,
+.back:focus-visible {
   color: var(--color-frame);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--color-frame);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
 /* The dispatch number stays in the shipping voice: a page moment. */

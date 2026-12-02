@@ -91,95 +91,135 @@ export default function BrandBook({
 }) {
   const labels = { ...DEFAULT_LABELS, ...labelOverrides };
   const hasSecondary = secondaryColors?.length > 0;
+  const hasIcons = iconSet?.length > 0 || iconsSrc || icons?.length > 0;
+  const halfClass = pairLogoColors ? styles.half : styles.softHalf;
+
+  // The blocks in reading order. A `half` is a card that wants a partner:
+  // two of them side by side make the two-column grid every index shares
+  // (per Neama: indexes on two grids, not one column). One left without a
+  // partner takes the whole row.
+  const blocks = [];
+  if (logoSrc) {
+    blocks.push({
+      key: 'logo',
+      span: morphologySrc !== undefined ? 'narrow' : 'half',
+      extra: morphologySrc !== undefined ? styles.fullOnPhone : '',
+      label: labels.logo,
+      node: <Logo src={logoSrc} kind={logoKind} scale={logoScale} fill={logoFill} />,
+    });
+  }
+  if (morphologySrc !== undefined) {
+    // Per Neama: on a phone the logo and its morphology each take a row.
+    blocks.push({
+      key: 'morphology',
+      span: 'wide',
+      extra: styles.fullOnPhone,
+      label: labels.morphology,
+      node: (
+        <MediaPlaceholder
+          kind={morphologyKind}
+          note="logo construction / grid"
+          src={morphologySrc}
+          ratio="478 / 306"
+          loop={morphologyKind === 'video'}
+        />
+      ),
+    });
+  }
+  if (elementSrc) {
+    blocks.push({
+      key: 'element',
+      span: 'full',
+      label: labels.element,
+      node: <img className={styles.element} src={elementSrc} alt={labels.element} />,
+    });
+  }
+  if (primaryColors?.length > 0) {
+    blocks.push({
+      key: 'primary',
+      span: hasSecondary ? 'left' : 'half',
+      label: hasSecondary ? labels.primaryColors : labels.colors,
+      node: <Swatches colors={primaryColors} />,
+    });
+  }
+  if (hasSecondary) {
+    blocks.push({ key: 'secondary', span: 'right', label: labels.secondaryColors, node: <Swatches colors={secondaryColors} /> });
+  }
+  if (hasIcons) {
+    blocks.push({
+      key: 'icons',
+      span: 'left',
+      extra: stackOnPhone ? styles.belowOnPhone : '',
+      label: labels.icons,
+      node: iconSet?.length > 0 ? (
+        // One cell per icon (per Neama), wrapping to fit any width.
+        <div className={iconNatural ? `${styles.iconGrid} ${styles.iconNatural}` : styles.iconGrid}>
+          {iconSet.map((icon) => (
+            <img key={icon.src} className={styles.iconCell} src={icon.src} alt={icon.name} />
+          ))}
+        </div>
+      ) : iconsSrc ? (
+        <img className={styles.icons} src={iconsSrc} alt="Icon set" />
+      ) : (
+        <div className={styles.iconNames}>{icons.map((i) => i.name).join(' · ')}</div>
+      ),
+    });
+  }
+  if (fonts?.length > 0) {
+    blocks.push({
+      key: 'fonts',
+      span: hasIcons ? 'right' : 'half',
+      extra: stackOnPhone ? styles.fullOnPhone : '',
+      label: labels.fonts,
+      node: (
+        <div className={styles.fonts}>
+          {fonts.map((font) => (
+            <div className={styles.fontCard} key={font.name}>
+              {/* `specimen`: the sample drawn in the font itself (outlines from
+                  Neama's file, or the free font), so it shows without the
+                  font installed (per Neama). */}
+              {font.specimen ? (
+                <img className={styles.specimen} src={font.specimen} alt={font.sample || 'Aa'} />
+              ) : (
+                <span className={styles.sample}>{font.sample || 'Aa'}</span>
+              )}
+              <span className={styles.fontName}>{font.name}</span>
+            </div>
+          ))}
+        </div>
+      ),
+    });
+  }
+
+  // A logo with a card after its full-width strip pairs with that card; the
+  // strip moves below the pair.
+  if (blocks[0]?.span === 'half' && blocks[1]?.span === 'full' && blocks[2]?.span === 'half') {
+    [blocks[1], blocks[2]] = [blocks[2], blocks[1]];
+  }
+  // Pair the halves; one that finds no partner takes the row.
+  let open = null;
+  for (const block of blocks) {
+    if (block.span === 'half') {
+      if (open) open = null;
+      else open = block;
+    } else if (open) {
+      open.span = 'full';
+      open = null;
+    }
+  }
+  if (open) open.span = 'full';
+
+  const spanClass = { narrow: styles.narrow, wide: styles.wide, left: styles.left, right: styles.right, full: styles.full, half: halfClass };
+
   return (
     <section className={styles.wrap}>
       <SectionLabel heading={heading} />
       <div className={styles.content}>
-        {logoSrc && (
-          <Block
-            label={labels.logo}
-            className={
-              morphologySrc !== undefined
-                ? `${styles.narrow} ${styles.fullOnPhone}`
-                : pairLogoColors
-                  ? styles.half
-                  : styles.full
-            }
-          >
-            <Logo src={logoSrc} kind={logoKind} scale={logoScale} fill={logoFill} />
+        {blocks.map((block) => (
+          <Block key={block.key} label={block.label} className={`${spanClass[block.span]} ${block.extra || ''}`}>
+            {block.node}
           </Block>
-        )}
-        {morphologySrc !== undefined && (
-          // Per Neama: on a phone the logo and its morphology each take a row.
-          <Block label={labels.morphology} className={`${styles.wide} ${styles.fullOnPhone}`}>
-            <MediaPlaceholder
-              kind={morphologyKind}
-              note="logo construction / grid"
-              src={morphologySrc}
-              ratio="478 / 306"
-              loop={morphologyKind === 'video'}
-            />
-          </Block>
-        )}
-
-        {elementSrc && (
-          <Block label={labels.element} className={styles.full}>
-            <img className={styles.element} src={elementSrc} alt={labels.element} />
-          </Block>
-        )}
-
-        {primaryColors?.length > 0 && (
-          <Block
-            label={hasSecondary ? labels.primaryColors : labels.colors}
-            className={hasSecondary ? styles.left : pairLogoColors ? styles.half : styles.full}
-          >
-            <Swatches colors={primaryColors} />
-          </Block>
-        )}
-        {hasSecondary && (
-          <Block label={labels.secondaryColors} className={styles.right}>
-            <Swatches colors={secondaryColors} />
-          </Block>
-        )}
-
-        {(iconSet?.length > 0 || iconsSrc || icons?.length > 0) && (
-          <Block label={labels.icons} className={`${styles.left} ${stackOnPhone ? styles.belowOnPhone : ''}`}>
-            {iconSet?.length > 0 ? (
-              // One cell per icon (per Neama), wrapping to fit any width.
-              <div className={iconNatural ? `${styles.iconGrid} ${styles.iconNatural}` : styles.iconGrid}>
-                {iconSet.map((icon) => (
-                  <img key={icon.src} className={styles.iconCell} src={icon.src} alt={icon.name} />
-                ))}
-              </div>
-            ) : iconsSrc ? (
-              <img className={styles.icons} src={iconsSrc} alt="Icon set" />
-            ) : (
-              <div className={styles.iconNames}>{icons.map((i) => i.name).join(' · ')}</div>
-            )}
-          </Block>
-        )}
-        {fonts?.length > 0 && (
-          <Block
-            label={labels.fonts}
-            className={`${iconSet?.length || iconsSrc || icons?.length ? styles.right : styles.full} ${stackOnPhone ? styles.fullOnPhone : ''}`}
-          >
-            <div className={styles.fonts}>
-              {fonts.map((font) => (
-                <div className={styles.fontCard} key={font.name}>
-                  {/* `specimen`: the sample drawn in the font itself (outlines from
-                      Neama's file, or the free font), so it shows without the
-                      font installed (per Neama). */}
-                  {font.specimen ? (
-                    <img className={styles.specimen} src={font.specimen} alt={font.sample || 'Aa'} />
-                  ) : (
-                    <span className={styles.sample}>{font.sample || 'Aa'}</span>
-                  )}
-                  <span className={styles.fontName}>{font.name}</span>
-                </div>
-              ))}
-            </div>
-          </Block>
-        )}
+        ))}
       </div>
     </section>
   );

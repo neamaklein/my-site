@@ -34,6 +34,8 @@
 .right { grid-column: span 5; }
 .full { grid-column: 1 / -1; }
 .half { grid-column: span 6; }
+/* A card that pairs up on a wide screen and keeps its own row on a phone. */
+.softHalf { grid-column: span 6; }
 
 .label {
   font-family: var(--font-body);
@@ -203,6 +205,9 @@
   .right,
   .half {
     grid-column: span 1;
+  }
+  .softHalf {
+    grid-column: 1 / -1;
   }
   /* `stackOnPhone`: the icons card on its own row, the fonts card in a
      row of its own above it (per Neama, ACHOTI). */
