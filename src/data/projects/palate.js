@@ -13,6 +13,10 @@
 // Credits: Neama's name always comes first wherever a collaborator is named.
 
 import hero from '../../assets/palate/hero.mp4';
+import walkthroughVideo from '../../assets/palate/walkthrough/video.mp4';
+import walkthroughPoster from '../../assets/palate/walkthrough/video-poster.jpg';
+// The MacBook frame is DIMENSO's, shared (per Neama: the video in a computer, as there).
+import macbookFrame from '../../assets/dimenso/walkthrough/macbook-frame.webp';
 import logo from '../../assets/palate/logo.png';
 import element from '../../assets/palate/element.png';
 import capsules from '../../assets/palate/capsules.webp';
@@ -158,6 +162,18 @@ export const palate = {
       layout: 'wide',
       ratio: '1845 / 929',
       media: images(renders, ['entrance', 'Personalize your taste wall', 'pod wall', 'Pick your cup']),
+    },
+    {
+      // Structural label only (no copy from the deck yet): rename freely.
+      heading: 'Video',
+      // Per Neama: her final video (silent, 1:27) on the MacBook, as in
+      // DIMENSO. It loads only as you near it and plays while on screen.
+      layout: 'device',
+      device: {
+        frame: macbookFrame,
+        screen: { left: 9.75, top: 4.31, width: 80.6, height: 82.8, scale: 1.04 },
+      },
+      media: [{ kind: 'video', note: 'PALATE final video', src: walkthroughVideo, poster: walkthroughPoster }],
     },
   ],
 

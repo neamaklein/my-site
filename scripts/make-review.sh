@@ -34,4 +34,8 @@ done
 for f in $OUT/assets/walkthrough-*.mp4; do
   [ -f "$f" ] && cp scripts/review/walkthrough-review.mp4 "$f"
 done
+# PALATE's final video (18 MB) is over the cap too: a 720p copy here.
+for f in $OUT/assets/video-*.mp4; do
+  [ -f "$f" ] && cp scripts/review/palate-video-review.mp4 "$f"
+done
 echo "Review copy built in $OUT/"
